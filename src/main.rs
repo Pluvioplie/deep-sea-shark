@@ -28,6 +28,8 @@ const LINE: Color32 = Color32::from_rgb(0x33, 0x33, 0x33);
 const TEXT_DIM: Color32 = Color32::from_rgb(0x8A, 0x8A, 0x8A);
 const TEXT_MAIN: Color32 = Color32::from_rgb(0xEC, 0xEC, 0xEC);
 const PILL: Color32 = Color32::from_rgb(0xF2, 0xF2, 0xF2);
+/// 上屏输出尺寸相对设备上报尺寸的倍数（固件会缩放到物理屏，2 倍用于试验更细的图源）
+const LCD_SCALE: u32 = 2;
 
 /// 从界面切到后台模式时转交的推流线程（不中断正在进行的推送）
 static STASHED_PUMP: Mutex<Option<device::Pump>> = Mutex::new(None);
@@ -210,9 +212,9 @@ fn run_background(lock: instance::InstanceLock) -> eframe::Result<()> {
                         let res = device::Session::open(&port).and_then(|session| {
                             let info = session.info.clone();
                             let (w, h) = if info.width > 0 && info.height > 0 {
-                                (info.width, info.height)
+                                (info.width * LCD_SCALE, info.height * LCD_SCALE)
                             } else {
-                                fallback
+                                (fallback.0 * LCD_SCALE, fallback.1 * LCD_SCALE)
                             };
                             device::start_pump(
                                 session,
@@ -779,9 +781,9 @@ impl App {
             let res = device::Session::open(&path).and_then(|session| {
                 let info = session.info.clone();
                 let (w, h) = if info.width > 0 && info.height > 0 {
-                    (info.width, info.height)
+                    (info.width * LCD_SCALE, info.height * LCD_SCALE)
                 } else {
-                    fallback
+                    (fallback.0 * LCD_SCALE, fallback.1 * LCD_SCALE)
                 };
                 device::start_pump(
                     session,

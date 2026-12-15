@@ -349,7 +349,7 @@ pub fn export_video(
     // 铺满：裁成正方形后拉伸铺满屏幕；完整：按短边缩成正方形并补黑边
     let filter_desc = if fill_cover {
         format!(
-            "crop={}:{}:{}:{},{}scale={}:{}:flags=bicubic,fps=25,format=yuvj420p",
+            "crop={}:{}:{}:{},{}scale={}:{}:flags=lanczos,fps=25,format=yuvj420p",
             side, side, x, y, rot, screen_w, screen_h
         )
     } else {
@@ -361,7 +361,7 @@ pub fn export_video(
             s = 2;
         }
         format!(
-            "crop={}:{}:{}:{},{}scale={}:{}:flags=bicubic,fps=25,format=yuvj420p,pad={}:{}:(ow-iw)/2:(oh-ih)/2:black",
+            "crop={}:{}:{}:{},{}scale={}:{}:flags=lanczos,fps=25,format=yuvj420p,pad={}:{}:(ow-iw)/2:(oh-ih)/2:black",
             side, side, x, y, rot, s, s, screen_w, screen_h
         )
     };
@@ -418,10 +418,12 @@ pub fn export_video(
     let mut filter_in = graph.get("in").ok_or_else(|| "滤镜输入不存在".to_owned())?;
     let mut filter_out = graph.get("out").ok_or_else(|| "滤镜输出不存在".to_owned())?;
 
-    // MJPEG 编码器
+    // MJPEG 编码器（固定质量 q:v = 3，与上屏一致）
     let codec_id = codec::Id::MJPEG;
     let codec = codec::encoder::find(codec_id).ok_or_else(|| "找不到 MJPEG 编码器".to_owned())?;
-    let mut encoder = codec::context::Context::new_with_codec(codec)
+    let mut enc_ctx = codec::context::Context::new_with_codec(codec);
+    enc_ctx.set_flags(codec::Flags::QSCALE);
+    let mut encoder = enc_ctx
         .encoder()
         .video()
         .map_err(|e| format!("编码器初始化失败：{e}"))?;
@@ -430,8 +432,10 @@ pub fn export_video(
     encoder.set_format(format::Pixel::YUVJ420P);
     encoder.set_frame_rate(Some(Rational(25, 1)));
     encoder.set_time_base(Rational(1, 25));
+    let mut quality = ffmpeg::Dictionary::new();
+    quality.set("global_quality", &(3 * 118).to_string());
     let mut encoder = encoder
-        .open_as(codec_id)
+        .open_with(quality)
         .map_err(|e| format!("MJPEG 编码器打开失败：{e}"))?;
 
     // 输出 mp4

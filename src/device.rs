@@ -519,7 +519,7 @@ impl PushReader {
             .map_err(|e| format!("视频解码器打开失败：{e}"))?;
 
         let filter_desc = format!(
-            "crop={}:{}:{}:{},{}scale={}:{}:flags=bicubic,fps={},format=yuvj420p",
+            "crop={}:{}:{}:{},{}scale={}:{}:flags=lanczos,fps={},format=yuvj420p",
             crop.0,
             crop.1,
             crop.2,
@@ -566,7 +566,10 @@ impl PushReader {
 
         let codec_id = codec::Id::MJPEG;
         let codec = codec::encoder::find(codec_id).ok_or_else(|| "找不到 MJPEG 编码器".to_owned())?;
-        let mut enc = codec::context::Context::new_with_codec(codec)
+        let mut enc_ctx = codec::context::Context::new_with_codec(codec);
+        // 固定质量模式（q:v = 3，global_quality = 3 * 118），否则默认码率会让画面发糊
+        enc_ctx.set_flags(codec::Flags::QSCALE);
+        let mut enc = enc_ctx
             .encoder()
             .video()
             .map_err(|e| format!("编码器初始化失败：{e}"))?;
@@ -575,8 +578,10 @@ impl PushReader {
         enc.set_format(format::Pixel::YUVJ420P);
         enc.set_frame_rate(Some(Rational(fps as i32, 1)));
         enc.set_time_base(Rational(1, fps as i32));
+        let mut quality = ffmpeg::Dictionary::new();
+        quality.set("global_quality", &(3 * 118).to_string());
         let encoder = enc
-            .open_as(codec_id)
+            .open_with(quality)
             .map_err(|e| format!("MJPEG 编码器打开失败：{e}"))?;
 
         Ok(PushReader {
