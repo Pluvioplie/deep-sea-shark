@@ -1,0 +1,7 @@
+# FFmpeg 静态库与 libclang 的路径请通过环境变量设置，例如：
+#   FFMPEG_DIR=C:\path\to\ffmpeg-static
+#   PKG_CONFIG_PATH=C:\path\to\ffmpeg-static\lib\pkgconfig
+#   LIBCLANG_PATH=C:\path\to\llvm\bin
+# 详细说明见 README 的「编译」章节。
+[env]
+PKG_CONFIG_ALL_STATIC = "1"

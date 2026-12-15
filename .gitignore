@@ -1,0 +1,15 @@
+# Rust 编译产物
+/target
+/target-r
+**/*.rs.bk
+
+# 本地测试截图与临时存档
+/shots
+
+# 内部开发用的数值表，不随仓库发布
+/mechanics.json
+
+# 系统垃圾文件
+Thumbs.db
+desktop.ini
+.DS_Store

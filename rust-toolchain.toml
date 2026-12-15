@@ -1,0 +1,3 @@
+# 静态链接 MinGW 版 FFmpeg 库，必须使用 GNU 工具链构建
+[toolchain]
+channel = "stable-x86_64-pc-windows-gnu"
