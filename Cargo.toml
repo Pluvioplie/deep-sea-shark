@@ -1,6 +1,6 @@
 [package]
 name = "jungle-leopard-display-lean"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "风扇屏轻量上屏工具：导入视频、圆形选区、实时上屏"
 license = "MIT"

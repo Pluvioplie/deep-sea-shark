@@ -26,6 +26,11 @@ fn main() {
         res.set_icon("assets/app.ico");
         res.set("FileDescription", "丛林豹上屏工具");
         res.set("ProductName", "Deep Sea Shark");
+        res.set("FileVersion", "1.0.0");
+        res.set("ProductVersion", "1.0.0");
+        let version: u64 = 0x0001_0000_0000_0000; // 1.0.0.0
+        res.set_version_info(winres::VersionInfo::FILEVERSION, version);
+        res.set_version_info(winres::VersionInfo::PRODUCTVERSION, version);
         res.compile().unwrap();
     }
 }
